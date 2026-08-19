@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phishing Email Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Cybersecurity Toolkit</p>
+          <h1>Phishing Email Detector</h1>
+        </div>
+      </header>
+
+      <main class="panel">
+        <form id="detector-form" enctype="multipart/form-data">
+          <div class="field-group">
+            <label for="email_file">Upload .eml file</label>
+            <input id="email_file" name="email_file" type="file" accept=".eml,.txt" />
+          </div>
+
+          <div class="or-divider"><span>OR</span></div>
+
+          <div class="field-group">
+            <label for="email_text">Paste email content</label>
+            <textarea id="email_text" name="email_text" rows="12" placeholder="Paste the email body and headers here..."></textarea>
+          </div>
+
+          <button type="submit" class="primary-btn">Analyze Email</button>
+        </form>
+
+        <section id="result" class="result-card hidden" aria-live="polite">
+          <div class="verdict-header">
+            <span id="status-badge" class="status-badge">Pending</span>
+            <h2 id="verdict-text">Waiting for analysis</h2>
+          </div>
+
+          <div class="summary-grid">
+            <div class="summary-box">
+              <span class="label">SpamAssassin</span>
+              <strong id="sa-status">-</strong>
+            </div>
+            <div class="summary-box">
+              <span class="label">ML Check</span>
+              <strong id="ml-status">-</strong>
+            </div>
+            <div class="summary-box">
+              <span class="label">Header Issues</span>
+              <strong id="header-status">-</strong>
+            </div>
+          </div>
+
+          <div class="details-block">
+            <h3>Reasons</h3>
+            <ul id="reasons-list"></ul>
+          </div>
+
+          <div class="details-block">
+            <h3>SpamAssassin Output</h3>
+            <pre id="sa-output">No output available.</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+  </body>
+</html>
