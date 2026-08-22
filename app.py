@@ -4,7 +4,7 @@ from flask import Flask, jsonify, render_template, request
 from werkzeug.utils import secure_filename
 
 from header_analysis import analyze_headers
-from ml_detector import ml_detect
+from ml_detector import ml_analyze
 from spam_scan import scan_email
 
 app = Flask(__name__)
@@ -42,7 +42,8 @@ def analyze_email():
     if not email_text:
         return jsonify({"error": "Please upload an email or paste email text."}), 400
 
-    ml_flag = ml_detect(email_text)
+    ml_result = ml_analyze(email_text)
+    ml_flag = ml_result["flag"]
     header_flags = analyze_headers(email_text)
 
     reasons = []
@@ -61,7 +62,7 @@ def analyze_email():
             "status": status,
             "verdict": verdict,
             "spam_assassin": {"flag": sa_flag, "output": sa_output},
-            "ml_detector": {"flag": ml_flag},
+            "ml_detector": ml_result,
             "header_issues": header_flags,
             "reasons": reasons,
         }

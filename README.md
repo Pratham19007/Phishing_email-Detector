@@ -22,12 +22,13 @@ The goal of the project is to simulate how **real-world enterprise email securit
 * **Operating System:** Kali Linux
 * **Cybersecurity Tool:** SpamAssassin
 * **Programming Language:** Python 3
-* **Libraries:** python-nmap (optional), re, subprocess
+* **Libraries:** Flask, scikit-learn, python-nmap (optional), re, subprocess
 * **Concepts:**
 
   * Phishing detection
   * Email header analysis
   * Anomaly detection
+  * TF-IDF + logistic regression content classifier
   * Rule-based + ML hybrid approach
 
 ---
@@ -50,7 +51,38 @@ The goal of the project is to simulate how **real-world enterprise email securit
 
 * Extracts URLs from email body
 * Flags shortened or suspicious domains
-* Detects phishing keywords and patterns
+* Classifies email content with a cached TF-IDF and logistic regression model
+
+The classifier trains at first use from `data/email_dataset.csv`. The dataset
+must contain these columns:
+
+```csv
+text,label
+"Email body or subject text",1
+"Normal business email",0
+```
+
+Use `1` or `phishing` for malicious messages and `0` or `legitimate` for safe
+messages. To use another file, set `PHISHING_DATASET_PATH` before starting the
+application. The model returns a phishing label and confidence score through
+the `/api/analyze` response. Use a large, representative, reviewed dataset
+and evaluate the decision threshold against validation data for production.
+
+### Training with the Kaggle dataset
+
+This project targets the [Phishing Email Detection dataset on Kaggle](https://www.kaggle.com/datasets/subhajournal/phishingemails),
+which provides `Phishing_Email.csv` with `Email Text` and `Email Type` columns.
+Download that file into `data/`, then run:
+
+```powershell
+py -3 -m pip install -r requirements.txt
+py -3 train_model.py --dataset data/Phishing_Email.csv
+```
+
+The command creates `models/phishing_model.joblib` after printing holdout
+precision, recall, F1, and accuracy. The Flask app loads that saved model on
+the first analysis request. If no saved model exists, it trains from
+`data/email_dataset.csv`.
 
 ### 4️⃣ Hybrid Decision Logic
 
@@ -76,7 +108,7 @@ Traditional rule-based systems alone may fail against advanced phishing attacks.
 
 * Accurate detection of phishing patterns
 * Reduced false alerts using threshold-based logic
-* Scalable design for future ML integration
+* Cached content model avoids retraining for every request
 
 ---
 
@@ -118,7 +150,6 @@ Hybrid-Phishing-Detector/
 
 ## 🚀 Future Enhancements
 
-* Machine learning classifier integration
 * URL sandbox execution
 * SIEM integration
 * Real-time mail server hooking
